@@ -232,8 +232,12 @@ class _KeyedStore:
     def _cleanup_locked(self) -> bool:
         cutoff = time.time() - self.ttl
         before = len(self._items)
+        # Strictly newer than the cutoff: an entry whose age is exactly the TTL
+        # has lived its full time and is gone. `>=` also made expiry depend on
+        # clock resolution — on a coarse clock a write and the next read land in
+        # the same tick, so `updated_at == cutoff` and the entry outlived its TTL.
         self._items = {
-            key: item for key, item in self._items.items() if item.updated_at >= cutoff
+            key: item for key, item in self._items.items() if item.updated_at > cutoff
         }
         if self.maximum is not None and len(self._items) > self.maximum:
             newest = sorted(

@@ -4,7 +4,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+import state
 from state import (
     SEGMENT_FINGERPRINT_WINDOW,
     ConversationSegmentStore,
@@ -142,6 +144,31 @@ class TurnAffinityTests(unittest.IsolatedAsyncioTestCase):
             input_tokens=1, output_tokens=1, model="fable-5",
         )
         self.assertIsNone(await store.get("turn-1"))
+
+    async def test_expiry_does_not_depend_on_clock_resolution(self) -> None:
+        # A coarse timer puts the write and the next read in the same tick, so
+        # `updated_at` lands exactly on the cutoff. The entry has still lived
+        # its full TTL and must go; keeping it made this test pass or fail
+        # depending on which machine ran it.
+        frozen = 1_785_000_000.0
+        with mock.patch.object(state.time, "time", lambda: frozen):
+            expired = TurnAffinityStore(ttl=0)
+            await expired.put(
+                "turn-1",
+                account_id="a", notion_thread_id="t", input_count=1,
+                input_fingerprint="fp", completion_text="x",
+                input_tokens=1, output_tokens=1, model="fable-5",
+            )
+            self.assertIsNone(await expired.get("turn-1"))
+
+            live = TurnAffinityStore(ttl=900)
+            await live.put(
+                "turn-2",
+                account_id="a", notion_thread_id="t", input_count=1,
+                input_fingerprint="fp", completion_text="x",
+                input_tokens=1, output_tokens=1, model="fable-5",
+            )
+            self.assertIsNotNone(await live.get("turn-2"))
 
 
 class ConversationSegmentTests(unittest.IsolatedAsyncioTestCase):

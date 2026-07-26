@@ -41,6 +41,8 @@ Options for setup:
   --local-tools        Also run the optional local-tools server
   --no-start           Install without starting the services
   --clients a,b        Register only these clients
+
+Author, ideas, bugs and release news: https://t.me/oxyarmor
 `;
 
 function flag(argv, name) {

@@ -7,7 +7,7 @@ or Anthropic; the bridge translates each request into a Notion AI conversation
 and translates the answer back into the tool calls your client expects. Nothing
 leaves your machine except the Notion request itself.
 
-🇷🇺 [Русская версия](README.ru.md) · 🚀 [Быстрый старт за 5 минут](QUICKSTART.ru.md)
+🇷🇺 [Русская версия](README.ru.md) · 🚀 [Быстрый старт за 5 минут](QUICKSTART.ru.md) · 💬 [Telegram: @oxyarmor](https://t.me/oxyarmor)
 
 > [!WARNING]
 > This is an **unofficial** integration with Notion's private API. It
@@ -32,6 +32,7 @@ leaves your machine except the Notion request itself.
 - [Troubleshooting](#troubleshooting)
 - [Development](#development)
 - [Security and licence](#security-and-licence)
+- [Author and feedback](#author-and-feedback)
 
 ---
 
@@ -558,3 +559,24 @@ Source-available, not open source: read it, run the copy you were licensed,
 modify it for yourself — but do not redistribute or resell it. Full terms in
 [`LICENSE`](LICENSE). The vendored `notion-private-api-mcp/` is third-party
 code and keeps its own MIT licence.
+
+---
+
+## Author and feedback
+
+Cogway is written by **[@oxyarmor](https://t.me/oxyarmor)** — the developer's
+Telegram channel.
+
+That is the place for:
+
+- **Ideas and feature requests.** Which client to support next, which limit to
+  make configurable, what the CLI should do that it does not.
+- **Bug reports from real use.** Especially the ones a test suite cannot find:
+  a Notion API change, a client update that breaks the model picker, an error
+  message that says nothing useful.
+- **Release news.** New versions and Notion-side breakage are announced there
+  first, usually before the repository catches up.
+- **A thank you**, if it saved you an afternoon. It is read, and it is the only
+  payment the open part of this project asks for.
+
+👉 **<https://t.me/oxyarmor>**

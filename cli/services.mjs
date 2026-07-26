@@ -133,6 +133,7 @@ export async function setup(options = {}) {
   } else {
     say.ok("Notion session present. Open your client and pick a Notion model.");
   }
+  say.info("Ideas, bugs and release news: https://t.me/oxyarmor");
   return config;
 }
 

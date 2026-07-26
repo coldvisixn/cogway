@@ -26,3 +26,10 @@ Changes to account selection, conversation affinity, compaction, streaming or
 image handling require a regression test: those paths fail silently, and a
 mistake there shows up as duplicate Notion threads or intermittent 502s rather
 than as an obvious error.
+
+## Before you build something large
+
+Ask first in the author's Telegram channel — **[@oxyarmor](https://t.me/oxyarmor)**.
+It is the fastest way to find out whether an idea is already in progress, was
+tried and rejected for a reason that is not obvious from the code, or is
+exactly what is wanted. Small fixes need no announcement.

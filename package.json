@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Local bridge that lets Codex, Claude Code and OpenCode run on Notion AI",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "codex",
     "claude-code",

@@ -561,4 +561,7 @@ node scripts/check-public-release.mjs
 Об уязвимостях сообщайте по инструкции в [`SECURITY.md`](SECURITY.md). Перед
 публикацией выполните `node scripts/check-public-release.mjs`.
 
-MIT. Вложенный `notion-private-api-mcp/` сохраняет собственную лицензию MIT.
+Исходники открыты для чтения, но это не open source: свою копию можно ставить,
+запускать и править под себя — распространять и перепродавать нельзя. Полный
+текст — в [`LICENSE`](LICENSE). Вложенный `notion-private-api-mcp/` — чужой код
+и сохраняет собственную лицензию MIT.

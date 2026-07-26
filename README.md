@@ -554,4 +554,7 @@ Repository conventions for AI agents working on this codebase are in
 Report vulnerabilities as described in [`SECURITY.md`](SECURITY.md). Run
 `node scripts/check-public-release.mjs` before publishing.
 
-MIT. The vendored `notion-private-api-mcp/` keeps its own MIT licence.
+Source-available, not open source: read it, run the copy you were licensed,
+modify it for yourself — but do not redistribute or resell it. Full terms in
+[`LICENSE`](LICENSE). The vendored `notion-private-api-mcp/` is third-party
+code and keeps its own MIT licence.

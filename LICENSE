@@ -1,21 +1,67 @@
-MIT License
+Cogway License
 
-Copyright (c) 2026 Cogway contributors
+Copyright (c) 2026 coldvisixn. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This software is source-available, not open source. You can read it, and that
+is deliberate — you should be able to see what runs on your machine and what it
+sends where. Being able to read it is not permission to give it to anyone else.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. What you may do
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+   If you obtained a licensed copy, you may, for yourself or for the single
+   organisation you obtained it for:
+
+   a. install, run and use it on machines you control;
+   b. modify it, and run your modified version under the same terms;
+   c. make backup copies for your own use.
+
+2. What you may not do
+
+   Without prior written permission from the copyright holder, you may not:
+
+   a. distribute, publish, upload, mirror, share, lend or otherwise make the
+      software available to any third party, in source or compiled form, in
+      whole or in part, modified or unmodified;
+   b. sell, resell, rent, sublicense or offer access to the software or to any
+      derivative of it, whether for money or free of charge;
+   c. remove or alter this licence, the copyright notices, or the attribution
+      of third-party components.
+
+   Reading a public copy of this repository does not grant the rights in
+   section 1, and never grants the rights withheld in this section.
+
+3. Third-party components
+
+   The `notion-private-api-mcp/` directory is not covered by this licence. It
+   is third-party software under its own MIT licence — see
+   `notion-private-api-mcp/LICENSE` — and its terms, including its permission
+   to redistribute, continue to apply to that directory alone.
+
+   Dependencies installed at setup time are not part of this software and keep
+   the licences of their own authors.
+
+4. Earlier versions
+
+   Versions of this software published under the MIT licence remain under the
+   MIT licence for whoever received them under those terms. This licence
+   governs this version and every version released after it.
+
+5. Termination
+
+   Your rights under section 1 end automatically if you breach section 2. On
+   termination you must stop using the software and destroy the copies you
+   hold.
+
+6. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+   Cogway integrates with an undocumented private API it does not control. No
+   promise is made that it will keep working, and the consequences on the
+   accounts you point it at are yours. See `docs/scaling.md`.

@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+# Wrapper so the documented commands are `./cogway <thing>` on Linux and macOS.
+set -e
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node.js was not found. Install Node.js 18 or newer and reopen this terminal." >&2
+  exit 127
+fi
+exec node "$(dirname "$0")/cli/index.mjs" "$@"

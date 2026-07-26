@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # The CLI drives Windows, Linux and macOS from one implementation, so it is
+    # tested on all three rather than syntax-checked on two.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: |
+            runtime/package-lock.json
+            notion-private-api-mcp/package-lock.json
+
+      - name: Create the Python environment
+        run: python -m venv .runtime/notion-agent-cli-venv
+      - name: Install Python dependencies
+        shell: bash
+        run: |
+          if [ -x .runtime/notion-agent-cli-venv/bin/pip ]; then
+            .runtime/notion-agent-cli-venv/bin/pip install -q -r requirements.txt
+          else
+            .runtime/notion-agent-cli-venv/Scripts/pip.exe install -q -r requirements.txt
+          fi
+      - name: Install Node dependencies
+        run: |
+          npm --prefix runtime ci
+          npm --prefix notion-private-api-mcp ci
+
+      - name: Bridge tests
+        shell: bash
+        env:
+          PYTHONPATH: bridge
+        run: |
+          if [ -x .runtime/notion-agent-cli-venv/bin/python ]; then
+            .runtime/notion-agent-cli-venv/bin/python -m unittest discover -s bridge/tests -v
+          else
+            .runtime/notion-agent-cli-venv/Scripts/python.exe -m unittest discover -s bridge/tests -v
+          fi
+      - name: CLI tests
+        run: node --test cli/clients.test.mjs scripts/patch-codex-webview.test.mjs
+      - name: Runtime tests
+        run: npm --prefix runtime test
+      - name: Syntax checks
+        run: npm run check
+      - name: CLI smoke test
+        run: node cli/index.mjs help
+
+  release-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node scripts/check-public-release.mjs

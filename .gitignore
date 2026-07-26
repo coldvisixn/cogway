@@ -1,0 +1,30 @@
+# Runtime state and credentials
+/.runtime/
+/runtime/.env
+/.notionagents/
+**/notion_account.json
+**/accounts/*.json
+**/*.legacy-backup
+**/conversation-state.json
+**/pool-state.json
+*.cogway-backup-*
+*.notioncode-backup-*
+
+# Environment files may contain credentials
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies and generated files
+**/node_modules/
+**/__pycache__/
+*.py[cod]
+*.log
+
+# Local editor and OS files
+.DS_Store
+.idea/
+.vscode/
+
+# Fork-local working notes, not part of the release
+/CLAUDE.md

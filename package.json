@@ -1,0 +1,40 @@
+{
+  "name": "cogway",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local bridge that lets Codex, Claude Code and OpenCode run on Notion AI",
+  "license": "MIT",
+  "keywords": [
+    "codex",
+    "claude-code",
+    "opencode",
+    "notion-ai",
+    "mcp",
+    "tool-calling",
+    "llm-bridge"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coldvisixn/cogway.git"
+  },
+  "bugs": {
+    "url": "https://github.com/coldvisixn/cogway/issues"
+  },
+  "homepage": "https://github.com/coldvisixn/cogway#readme",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "cogway": "./cli/index.mjs"
+  },
+  "scripts": {
+    "setup": "node cli/index.mjs setup",
+    "start": "node cli/index.mjs start",
+    "stop": "node cli/index.mjs stop",
+    "status": "node cli/index.mjs status",
+    "doctor": "node cli/index.mjs doctor",
+    "test": "node --test cli/*.test.mjs scripts/*.test.mjs",
+    "check": "node --check cli/index.mjs && node --check cli/config.mjs && node --check cli/clients.mjs && node --check cli/services.mjs && npm --prefix runtime run check && npm --prefix notion-private-api-mcp run check"
+  }
+}

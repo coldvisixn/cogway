@@ -3,6 +3,8 @@
 Codex, Claude Code и OpenCode работают через ваш аккаунт Notion AI.
 Установка — 4 шага, примерно 5 минут.
 
+🇬🇧 [English version](QUICKSTART.md) · 📖 [Полная документация](README.ru.md) · 💬 [Telegram: @oxyarmor](https://t.me/oxyarmor)
+
 > **Лень читать?** Поставьте [OpenCode](https://opencode.ai) — он ставится
 > отдельно от Cogway и умеет работать на бесплатных моделях. Откройте в нём
 > папку проекта, выберите бесплатную модель (например, **DeepSeek V4 Flash**) и

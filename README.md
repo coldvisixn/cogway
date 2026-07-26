@@ -7,7 +7,7 @@ or Anthropic; the bridge translates each request into a Notion AI conversation
 and translates the answer back into the tool calls your client expects. Nothing
 leaves your machine except the Notion request itself.
 
-🇷🇺 [Русская версия](README.ru.md) · 🚀 [Быстрый старт за 5 минут](QUICKSTART.ru.md) · 💬 [Telegram: @oxyarmor](https://t.me/oxyarmor)
+🚀 [Quick start in 5 minutes](QUICKSTART.md) · 🇷🇺 [Русская версия](README.ru.md) · 💬 [Telegram: @oxyarmor](https://t.me/oxyarmor)
 
 > [!WARNING]
 > This is an **unofficial** integration with Notion's private API. It

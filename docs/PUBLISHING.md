@@ -72,7 +72,8 @@ grep -rn "github.com/coldvisixn/cogway" --include=*.md --include=*.json .
 ```
 
 It appears in `package.json` (`repository`, `bugs`, `homepage`), in the clone
-command of both READMEs and of `QUICKSTART.ru.md`, and in this file.
+command of both READMEs and both quick starts (`QUICKSTART.md`,
+`QUICKSTART.ru.md`), and in this file.
 
 ## 5. GitHub settings
 

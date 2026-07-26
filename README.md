@@ -353,6 +353,25 @@ Files live in `~/.notionagents/accounts/`. Duplicates — same `token_v2` or the
 same Notion user — are detected and ignored, so you cannot accidentally
 multiply one account.
 
+### Replacing the token of a dead account
+
+An account whose allowance is spent, whose token expired, or which was
+suspended keeps occupying its slot. Point `login` at that same slot and the new
+token replaces the old one:
+
+```bash
+cogway status                          # find the disabled or cooling-down one
+cogway login                           # replaces the primary session
+cogway login --account account-02      # replaces that named session
+cogway restart
+```
+
+`login` says which file it is about to replace before asking for the token, and
+the new token is checked against Notion first — if you paste a bad value the
+working session stays. Use `--account auto` only when you are *adding* an
+account: it takes the next free slot and leaves the dead one behind, and there
+are only ten slots.
+
 A new session picks the least recently used account and stays on it for the
 whole conversation, so the Notion thread is reused instead of resending
 history. On failure the account is put in cooldown and the request retries on
@@ -440,8 +459,10 @@ remaining seconds. If one account is permanently failing, refresh its
 
 ### An account shows `disabled`
 
-Its token is invalid or the account has no Notion AI access. Log in again for
-that account.
+Its token is invalid or the account has no Notion AI access. Replace that
+session in place — `cogway login` for the primary one, `cogway login --account
+account-02` for a named one — then `cogway restart`. See
+[Replacing the token of a dead account](#replacing-the-token-of-a-dead-account).
 
 ### `AmbiguousWorkspaceError` during login
 

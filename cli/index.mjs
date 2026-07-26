@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { ROOT, accountFiles, say, settings, venvBin } from "./config.mjs";
+import { ROOT, accountFiles, loginArgs, say, settings, venvBin } from "./config.mjs";
 import { CLIENTS, applyClients, openCodeProfileDir } from "./clients.mjs";
 import {
   autostart,
@@ -77,19 +77,28 @@ function login(argv) {
   const target = loginTarget(config.NOTION_AGENT_HOME, option(argv, "--account"));
   const space = option(argv, "--space-name");
 
-  say.step("Add a Notion session");
+  const replacing = fs.existsSync(target);
+
+  say.step(replacing ? "Replace a Notion session" : "Add a Notion session");
+  if (replacing) {
+    say.info(`${path.basename(target)} already holds a session; the new token replaces it.`);
+    say.info("The new token is checked against Notion first — if it fails, the old one stays.");
+    say.info("To add a second account instead of replacing this one, stop and run");
+    say.info("  cogway login --account auto");
+  }
   say.info("Open https://www.notion.so in a browser, then:");
   say.info("  DevTools → Application/Storage → Cookies → https://www.notion.so → token_v2");
   say.info("Paste only that value below, press Enter, then Ctrl+Z and Enter on Windows");
   say.info("(Ctrl+D on Linux/macOS). Nothing is echoed to your shell history.");
   say.plain("");
 
-  const args = ["init", "--token-v2", "-", "--account", target];
-  if (space) args.push("--space-name", space);
+  const args = loginArgs({ target, spaceName: space, replacing });
   const result = spawnSync(venvBin("notion-agent"), args, { stdio: "inherit", cwd: ROOT });
   if (result.status !== 0) {
     say.bad("Could not store the session.");
     say.info("If the error mentions several workspaces, retry with --space-name \"My Workspace\".");
+    say.info("If it mentions an invalid or expired token, copy token_v2 again — signing out");
+    say.info("of Notion in the browser invalidates the old value immediately.");
     process.exitCode = 1;
     return;
   }
@@ -102,10 +111,11 @@ function login(argv) {
     process.exitCode = 1;
     return;
   }
-  say.ok(`Session stored (${accountFiles(settings().NOTION_AGENT_HOME).length} account file(s))`);
+  const count = accountFiles(settings().NOTION_AGENT_HOME).length;
+  say.ok(`Session ${replacing ? "replaced" : "stored"} (${count} account file(s))`);
   say.info("Re-registering clients so the notion-private MCP server can be enabled.");
   applyClients(Object.keys(CLIENTS));
-  say.info("Run `cogway restart` to pick the new session up.");
+  say.info("Run `cogway restart` to pick the new session up — the pool is read once at startup.");
 }
 
 function opencode(argv) {

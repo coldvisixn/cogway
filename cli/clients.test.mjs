@@ -10,7 +10,7 @@ import {
   renderOpenCodeConfig,
   stripClaudeSettings,
 } from "./clients.mjs";
-import { parseEnv, resolveSettings } from "./config.mjs";
+import { loginArgs, parseEnv, resolveSettings } from "./config.mjs";
 
 const OPTIONS = { bridgePort: "8765", mcpEnabled: true, accountHome: "/home/u/.notionagents" };
 
@@ -166,4 +166,33 @@ test("settings honour the pre-rename variable names", () => {
   // Untouched settings keep their defaults.
   assert.equal(legacy.COGWAY_BRIDGE_HOST, "127.0.0.1");
   assert.equal(legacy.COGWAY_LOCAL_TOOLS, "off");
+});
+
+test("replacing a session forces the overwrite, adding one does not", () => {
+  // `notion-agent init` exits 2 with "already exists" and writes nothing
+  // unless --force is passed, so without it the token of a dead account could
+  // never be swapped through `cogway login`.
+  const replace = loginArgs({ target: "/home/u/.notionagents/notion_account.json", replacing: true });
+  assert.ok(replace.includes("--force"));
+  assert.deepEqual(replace.slice(0, 5), [
+    "init", "--token-v2", "-", "--account", "/home/u/.notionagents/notion_account.json",
+  ]);
+
+  // A fresh slot is empty, so forcing would only hide a mistake.
+  const fresh = loginArgs({ target: "/home/u/.notionagents/accounts/account-02.json" });
+  assert.ok(!fresh.includes("--force"));
+
+  // The token still arrives on stdin in both cases, never as an argument:
+  // every value is either a flag, the account path, or the "-" placeholder.
+  for (const args of [replace, fresh]) {
+    assert.equal(args[args.indexOf("--token-v2") + 1], "-");
+    const target = args[args.indexOf("--account") + 1];
+    const values = args.filter((value) => !value.startsWith("--"));
+    assert.deepEqual(values, ["init", "-", target]);
+  }
+
+  // --space-name survives alongside --force.
+  const named = loginArgs({ target: "/tmp/a.json", spaceName: "My Workspace", replacing: true });
+  assert.ok(named.includes("--force"));
+  assert.equal(named[named.indexOf("--space-name") + 1], "My Workspace");
 });

@@ -300,6 +300,22 @@ export function stopPid(name, port) {
   return killPid(pid);
 }
 
+/**
+ * Arguments for `notion-agent init`.
+ *
+ * Replacing a session needs `--force`: without it the CLI exits 2 with
+ * "already exists" and writes nothing, which used to make swapping the token
+ * of a dead account impossible through `cogway login`. Forcing is safe — the
+ * token is verified against Notion before anything is written, so a bad paste
+ * leaves the working session in place.
+ */
+export function loginArgs({ target, spaceName = "", replacing = false }) {
+  const args = ["init", "--token-v2", "-", "--account", target];
+  if (replacing) args.push("--force");
+  if (spaceName) args.push("--space-name", spaceName);
+  return args;
+}
+
 export function accountFiles(accountHome) {
   const files = [];
   const primary = path.join(accountHome, "notion_account.json");

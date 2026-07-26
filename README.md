@@ -117,6 +117,18 @@ Works on Windows 10/11, Linux and macOS. No root, no systemd, no admin rights.
 
 ## Install
 
+> [!TIP]
+> **Would rather not do this by hand?** Install [OpenCode](https://opencode.ai).
+> It installs independently of Cogway and runs on free models. Open this folder
+> in it, pick a free model — DeepSeek V4 Flash, for example — and say *"install
+> this project following the instructions in AGENTS.md"*. The agent does
+> everything below.
+>
+> <sub>This needs plain `opencode`, not `cogway opencode`: the latter already
+> goes through the bridge, which does not exist yet. Claude Code and Codex
+> cannot run the install for the same reason — they have no provider until it
+> is finished.</sub>
+
 Three commands on every platform.
 
 ```bash

@@ -26,6 +26,17 @@ reports a problem if the bridge is bound anywhere else.
 Narrow `CODE_ROOT` to a projects directory if you do not want file tools to
 reach your whole home folder.
 
+**`CODE_ROOT` is not a sandbox.** It bounds `list_files`, `read_file`,
+`write_file` and `edit_file`. It does not bound `run_shell`, which is exactly
+what it says it is: a native shell command with your user's privileges, able to
+read and write anything you can, wherever it lives. `CODE_ROOT` only sets that
+command's working directory. Two smaller consequences of the same design: a
+symlink inside `CODE_ROOT` that points outside it is followed, and the path
+check runs before the filesystem is touched. If you want a real boundary, run
+the local-tools server in a container or a VM, or leave `COGWAY_LOCAL_TOOLS`
+off — which is the default — and let your coding client provide the tools and
+the approval prompts instead.
+
 ## Revoking a leaked token
 
 Deleting a token in a later commit is not enough — it stays in history.

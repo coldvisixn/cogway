@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import path from "node:path";
 
 import {
   claudeEnv,
@@ -10,7 +11,14 @@ import {
   renderOpenCodeConfig,
   stripClaudeSettings,
 } from "./clients.mjs";
-import { loginArgs, parseEnv, resolveSettings } from "./config.mjs";
+import {
+  accountLabel,
+  accountPath,
+  loginArgs,
+  logoutTargets,
+  parseEnv,
+  resolveSettings,
+} from "./config.mjs";
 
 const OPTIONS = { bridgePort: "8765", mcpEnabled: true, accountHome: "/home/u/.notionagents" };
 
@@ -195,4 +203,43 @@ test("replacing a session forces the overwrite, adding one does not", () => {
   const named = loginArgs({ target: "/tmp/a.json", spaceName: "My Workspace", replacing: true });
   assert.ok(named.includes("--force"));
   assert.equal(named[named.indexOf("--space-name") + 1], "My Workspace");
+});
+
+// Paths are built with path.join, so the separator differs per platform and
+// the expectations have to be built the same way.
+const HOME = path.join("/home", "u", ".notionagents");
+const PRIMARY_FILE = path.join(HOME, "notion_account.json");
+const SECOND_FILE = path.join(HOME, "accounts", "account-02.json");
+
+test("sessions are named the same way they are addressed", () => {
+  assert.equal(accountPath(HOME, ""), PRIMARY_FILE);
+  assert.equal(accountPath(HOME, "primary"), PRIMARY_FILE);
+  assert.equal(accountPath(HOME, "account-02"), SECOND_FILE);
+  // A name pasted with its extension still resolves to one file, not two.
+  assert.equal(accountPath(HOME, "account-02.json"), SECOND_FILE);
+
+  assert.equal(accountLabel(HOME, PRIMARY_FILE), "primary");
+  assert.equal(accountLabel(HOME, SECOND_FILE), "account-02");
+});
+
+test("logout frees slots and refuses the ways you could delete the wrong one", () => {
+  const home = HOME;
+  const files = [PRIMARY_FILE, SECOND_FILE];
+
+  // Naming a session removes exactly that one.
+  assert.deepEqual(logoutTargets(home, { account: "account-02", files }), [SECOND_FILE]);
+  assert.deepEqual(logoutTargets(home, { account: "primary", files }), [PRIMARY_FILE]);
+
+  // --all is how you start over once every slot holds a dead account.
+  assert.deepEqual(logoutTargets(home, { all: true, files }), files);
+
+  // Naming nothing deletes nothing: the command lists sessions instead.
+  assert.deepEqual(logoutTargets(home, { files }), []);
+
+  // "auto" means "next free slot" — never something you meant to delete.
+  assert.throws(() => logoutTargets(home, { account: "auto", files }), /--all/);
+
+  // A typo must not silently succeed and leave the dead account in place.
+  assert.throws(() => logoutTargets(home, { account: "account-99", files }),
+    /No session named "account-99".*primary, account-02/s);
 });

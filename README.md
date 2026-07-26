@@ -316,6 +316,7 @@ uploaded as native Notion attachments.
 ```
 cogway setup [--code-root DIR] [--clients a,b] [--local-tools] [--no-start]
 cogway login [--account auto|NAME] [--space-name NAME]
+cogway logout [--account NAME | --all]
 cogway start [--foreground] | stop | restart
 cogway autostart [--off]
 cogway status [--json]
@@ -371,6 +372,27 @@ the new token is checked against Notion first — if you paste a bad value the
 working session stays. Use `--account auto` only when you are *adding* an
 account: it takes the next free slot and leaves the dead one behind, and there
 are only ten slots.
+
+Replacing in place is enough on its own. A new token is a different account as
+far as the pool is concerned, so the old cooldown and disabled flag do not
+follow it — the slot starts clean.
+
+### Starting over when every account is gone
+
+If all ten slots hold dead accounts, free them and register new ones:
+
+```bash
+cogway logout                    # list what is stored
+cogway logout --account account-02   # drop one
+cogway logout --all              # drop all of them and the pool bookkeeping
+cogway login                     # register the first new session
+cogway login --account auto      # ...and each further one
+cogway restart
+```
+
+`logout` on its own only lists; it never deletes without `--account` or
+`--all`. A name it does not recognise is an error rather than a silent no-op,
+so a typo cannot leave you believing a dead account is gone.
 
 A new session picks the least recently used account and stays on it for the
 whole conversation, so the Notion thread is reused instead of resending

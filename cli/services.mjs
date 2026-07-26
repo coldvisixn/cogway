@@ -12,6 +12,7 @@ import {
   ROOT,
   VENV_DIR,
   accountFiles,
+  accountLabel,
   findPython,
   httpJson,
   isAlive,
@@ -262,6 +263,10 @@ export async function status({ json = false } = {}) {
     code_root: config.CODE_ROOT,
     account_home: config.NOTION_AGENT_HOME,
     accounts_on_disk: accountFiles(config.NOTION_AGENT_HOME).length,
+    // Names, never contents: which slots are taken is what you need in order
+    // to replace a dead session or free its slot.
+    account_names: accountFiles(config.NOTION_AGENT_HOME)
+      .map((file) => accountLabel(config.NOTION_AGENT_HOME, file)),
     bridge: {
       url: bridgeUrl(config),
       listening: await portInUse(config.COGWAY_BRIDGE_PORT, config.COGWAY_BRIDGE_HOST),
@@ -282,7 +287,10 @@ export async function status({ json = false } = {}) {
   say.step("cogway status");
   say.info(`Project: ${ROOT}`);
   say.info(`Code root: ${config.CODE_ROOT}`);
-  say.info(`Accounts on disk: ${report.accounts_on_disk}`);
+  say.info(
+    `Accounts on disk: ${report.accounts_on_disk}`
+    + (report.account_names.length ? ` (${report.account_names.join(", ")})` : ""),
+  );
   (report.bridge.listening ? say.ok : say.bad)(`Bridge ${report.bridge.url}`);
   if (report.local_tools.enabled) {
     (report.local_tools.listening ? say.ok : say.bad)(

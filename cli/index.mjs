@@ -4,7 +4,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { ROOT, accountFiles, loginArgs, say, settings, venvBin } from "./config.mjs";
+import {
+  ROOT,
+  accountFiles,
+  accountLabel,
+  accountPath,
+  loginArgs,
+  logoutTargets,
+  say,
+  settings,
+  venvBin,
+} from "./config.mjs";
 import { CLIENTS, applyClients, openCodeProfileDir } from "./clients.mjs";
 import {
   autostart,
@@ -24,8 +34,12 @@ Usage: cogway <command> [options]
 
   setup                Install everything and register the clients (run this first)
   login [--account auto|NAME]
-                       Add a Notion session; paste token_v2 on stdin.
-                       Without --account it replaces the primary session.
+                       Add or replace a Notion session; paste token_v2 on stdin.
+                       Without --account it replaces the primary session;
+                       --account auto takes the next free slot.
+  logout [--account NAME | --all]
+                       Remove stored sessions and free their slots.
+                       Without options it lists what is stored.
   start [--foreground] | stop | restart
   autostart [--off]    Start the bridge with your user session
   status [--json]      Show services, accounts and pool state
@@ -63,13 +77,55 @@ function nextFreeAccount(accountHome) {
     const candidate = path.join(directory, `account-${String(index).padStart(2, "0")}.json`);
     if (!fs.existsSync(candidate)) return candidate;
   }
-  throw new Error("All 10 account slots are already in use.");
+  throw new Error(
+    "All 10 account slots are in use. Replace a dead session in place with "
+    + "`cogway login --account <name>`, or free slots with `cogway logout --account <name>` "
+    + "or `cogway logout --all`. `cogway logout` on its own lists what is stored.",
+  );
 }
 
 function loginTarget(accountHome, account) {
-  if (!account) return path.join(accountHome, "notion_account.json");
   if (account === "auto") return nextFreeAccount(accountHome);
-  return path.join(accountHome, "accounts", `${account.replace(/\.json$/, "")}.json`);
+  return accountPath(accountHome, account);
+}
+
+/**
+ * Remove stored Notion sessions so their slots can be reused.
+ *
+ * Needed because a dead account keeps occupying one of the ten slots: without
+ * this there was no way back once they were all spent.
+ */
+function logout(argv) {
+  const home = settings().NOTION_AGENT_HOME;
+  const files = accountFiles(home);
+  const all = flag(argv, "--all");
+  const account = option(argv, "--account", "");
+
+  if (!files.length) {
+    say.info("No Notion sessions are stored. `cogway login` adds one.");
+    return;
+  }
+  if (!all && !account) {
+    say.step(`Stored Notion sessions (${files.length})`);
+    for (const file of files) say.info(`  ${accountLabel(home, file)}`);
+    say.info("Remove one with `cogway logout --account <name>`, or every one with --all.");
+    say.info("To keep the slot and only swap the token, use `cogway login --account <name>`.");
+    return;
+  }
+
+  const targets = logoutTargets(home, { all, account, files });
+  for (const file of targets) {
+    fs.rmSync(file, { force: true });
+    say.ok(`Removed ${accountLabel(home, file)}`);
+  }
+  if (all) {
+    // Counters and cooldowns are keyed by token, so leaving them behind is
+    // harmless — but a full reset should not keep bookkeeping for sessions
+    // that no longer exist.
+    fs.rmSync(path.join(home, "pool-state.json"), { force: true });
+  }
+  const command = all ? "cogway login" : `cogway login --account ${account}`;
+  say.info(`Add a session with \`${command}\`, then \`cogway restart\`.`);
 }
 
 function login(argv) {
@@ -145,6 +201,9 @@ async function main() {
       break;
     case "login":
       login(argv);
+      break;
+    case "logout":
+      logout(argv);
       break;
     case "start":
       if (flag(argv, "--foreground")) {

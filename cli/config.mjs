@@ -300,6 +300,39 @@ export function stopPid(name, port) {
   return killPid(pid);
 }
 
+/** The file a named session lives in. "auto" is a login-only concept. */
+export function accountPath(accountHome, name) {
+  if (!name || name === "primary") return path.join(accountHome, "notion_account.json");
+  return path.join(accountHome, "accounts", `${name.replace(/\.json$/, "")}.json`);
+}
+
+/** How a session is named on the command line, given the file holding it. */
+export function accountLabel(accountHome, file) {
+  if (file === path.join(accountHome, "notion_account.json")) return "primary";
+  return path.basename(file, ".json");
+}
+
+/**
+ * Which session files `cogway logout` should remove.
+ *
+ * Removing is the only way to free a slot: there are ten of them, and a dead
+ * account keeps its own until it is deleted. "auto" is rejected on purpose —
+ * it means "the next free slot", which is never a thing you meant to delete.
+ */
+export function logoutTargets(accountHome, { all = false, account = "", files = [] } = {}) {
+  if (account === "auto") {
+    throw new Error("`--account auto` picks a free slot; name the session to remove, or use --all.");
+  }
+  if (all) return [...files];
+  if (!account) return [];
+  const target = accountPath(accountHome, account);
+  if (!files.includes(target)) {
+    const known = files.map((file) => accountLabel(accountHome, file)).join(", ") || "none";
+    throw new Error(`No session named "${account}". Stored: ${known}.`);
+  }
+  return [target];
+}
+
 /**
  * Arguments for `notion-agent init`.
  *

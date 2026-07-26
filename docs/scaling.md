@@ -369,9 +369,17 @@ several workspaces rather than one.
 
 ### 5.5 Cost
 
-Each account needs its own paid Notion AI seat. Ten accounts is ten
-subscriptions. Compare that against the list price of the API you are
-substituting before assuming it is cheaper.
+A free Notion account does reach all three models — verified on clean ones,
+Opus 5 included — so the entry cost is zero. It stays zero only until the free
+Notion AI allowance runs out, and that allowance is a one-time trial: it is
+granted once and does not renew. After that the account answers nothing until
+it is upgraded.
+
+So sustained use means a paid Notion AI seat per account, and ten accounts is
+ten subscriptions. The alternative — replacing each spent account with a newly
+registered one — is not a cost model but the pattern described in §5.2, which
+tends to be actioned as a batch. Compare either against the list price of the
+API you are substituting before assuming this is cheaper.
 
 ### 5.6 Credential blast radius
 
